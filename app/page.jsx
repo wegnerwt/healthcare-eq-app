@@ -26,7 +26,7 @@ const sections = [
   {
     title: "Leadership Alignment",
     description:
-      "Measures executive consistency, sponsorship clarity, strategic alignment, and decision ownership during transformation efforts.",
+      "Organizations execute successfully when leaders communicate a shared direction, make consistent decisions, and visibly support transformation through uncertainty. This section measures the degree to which leadership behaviors create alignment across the organization.",
     questions: [
       {
         id: 1,
@@ -102,9 +102,9 @@ const sections = [
     ],
   },
   {
-    title: "Execution Readiness",
+    title: "Execution Discipline",
     description:
-      "Assesses how effectively the organization converts readiness, planning, and alignment into sustained execution.",
+      "Measures whether the organization can convert strategy, planning, and readiness into sustained execution momentum under pressure.",
     questions: [
       {
         id: 13,
@@ -141,9 +141,9 @@ const sections = [
     ],
   },
   {
-    title: "Innovation Readiness",
+    title: "Adaptive Capacity",
     description:
-      "Measures the ability to move modernization, automation, and AI-enabled initiatives beyond pilot-stage hesitation.",
+      "Measures the organization’s ability to adapt, scale innovation, and operationalize modernization, automation, and AI-enabled initiatives beyond pilot-stage hesitation.",
     questions: [
       {
         id: 19,
@@ -180,9 +180,9 @@ const sections = [
     ],
   },
   {
-    title: "Governance & Accountability",
+    title: "Decision Quality",
     description:
-      "Evaluates ownership clarity, escalation pathways, governance efficiency, and accountability structures.",
+      "Evaluates decision ownership, escalation pathways, governance effectiveness, and accountability structures that determine execution speed and clarity.",
     questions: [
       {
         id: 25,
@@ -320,8 +320,8 @@ function getSectionRecommendation(title, score100) {
         "Create safe escalation paths for early risk visibility.",
       ],
     },
-    "Execution Readiness": {
-      issue: "The organization may struggle to convert readiness into sustained execution.",
+    "Execution Discipline": {
+      issue: "Execution discipline may not be strong enough to sustain momentum once work becomes complex.",
       impact:
         "Projects may appear prepared but still lose momentum when dependencies, ownership, or operating conditions are not actively managed.",
       actions: [
@@ -330,8 +330,8 @@ function getSectionRecommendation(title, score100) {
         "Escalate stalled execution when no new information is being added.",
       ],
     },
-    "Innovation Readiness": {
-      issue: "Innovation may be at risk of remaining in pilot mode rather than scaling into operational value.",
+    "Adaptive Capacity": {
+      issue: "Adaptive capacity may be limited, causing modernization, automation, or AI-enabled efforts to remain in pilot mode rather than scaling into operational value.",
       impact:
         "Promising technology initiatives can lose momentum when leaders wait for certainty, avoid risk, or fail to define scale criteria.",
       actions: [
@@ -340,8 +340,8 @@ function getSectionRecommendation(title, score100) {
         "Protect responsible experimentation from blame when outcomes are uncertain.",
       ],
     },
-    "Governance & Accountability": {
-      issue: "Ownership, escalation, or governance forums may not be creating enough decision clarity.",
+    "Decision Quality": {
+      issue: "Decision quality may be weakened by unclear ownership, slow escalation, or governance forums that do not create enough clarity.",
       impact:
         "When governance expands without clarifying accountability, execution can slow while teams wait for approval, direction, or risk ownership.",
       actions: [
@@ -384,7 +384,7 @@ function getExecutiveSummary(sectionScores, overall100) {
   const secondLowest = sorted[1];
   const highest = [...sectionScores].sort((a, b) => b.score100 - a.score100)[0];
 
-  return `Assessment results indicate ${getMaturity(overall100).toLowerCase()} with the greatest opportunity in ${lowest.title}${secondLowest ? ` and ${secondLowest.title}` : ""}. The strongest measured area is ${highest.title}. Organizations with this pattern may benefit from focused work on the operating conditions that influence decision clarity, trust, risk visibility, and sustained execution momentum.`;
+  return `The HCITEQ™ Executive Readiness Assessment indicates ${getMaturity(overall100).toLowerCase()}. The greatest opportunities exist within ${lowest.title}${secondLowest ? ` and ${secondLowest.title}` : ""}, while the strongest measured condition is ${highest.title}. Organizations with this profile typically benefit from focused work on the operating conditions that influence leadership alignment, decision clarity, trust, risk visibility, and sustained execution momentum.`;
 }
 
 function SectionStepper({ currentSection }) {
@@ -642,9 +642,9 @@ const sectionScores = useMemo(() => {
 
               <div className="mt-8 grid gap-4 sm:grid-cols-3">
                 {[
-                  ["6 domains", "Aligned to the Healthcare IT EQ Model"],
-                  ["36 questions", "Structured for meaningful diagnostic insight"],
-                  ["Immediate results", "Scores, maturity levels, and next actions"],
+                  ["HCITEQ™", "Aligned to the Healthcare IT EQ Model"],
+                  ["36 questions", "Structured around execution readiness"],
+                  ["Immediate profile", "Score, dashboard, and leadership priorities"],
                 ].map(([title, text]) => (
                   <div
                     key={title}
@@ -669,7 +669,7 @@ const sectionScores = useMemo(() => {
                 Before You Begin
               </h2>
               <p className="mt-2 text-sm leading-6" style={{ color: BRAND.muted }}>
-                Continue anonymously or provide your information for follow-up reporting and future resources.
+                Choose how you would like to complete your assessment. You may continue privately or provide your information to receive follow-up HCITEQ™ insights and resources.
               </p>
 
               <div className="mt-8 space-y-4">
@@ -692,7 +692,7 @@ const sectionScores = useMemo(() => {
                       Continue anonymously
                     </p>
                     <p className="mt-1 text-sm" style={{ color: BRAND.muted }}>
-                      Best for a quick self-assessment or internal review.
+                      Ideal for personal benchmarking or evaluating your organization privately.
                     </p>
                   </div>
                 </label>
@@ -713,10 +713,10 @@ const sectionScores = useMemo(() => {
                   />
                   <div>
                     <p className="font-semibold" style={{ color: BRAND.navy }}>
-                      Provide information for results
+                      Receive your Executive Readiness Report
                     </p>
                     <p className="mt-1 text-sm" style={{ color: BRAND.muted }}>
-                      Useful for future executive reports, follow-up, or consulting engagement.
+                      Provide your information to receive a personalized Executive Readiness Summary and future HCITEQ™ insights and resources.
                     </p>
                   </div>
                 </label>
@@ -775,7 +775,7 @@ const sectionScores = useMemo(() => {
               </div>
 
               <p className="mt-4 text-center text-xs" style={{ color: BRAND.muted }}>
-                10–12 minutes • Immediate results • Confidential assessment
+                10–12 minutes • Executive Readiness Score • Confidential assessment
               </p>
 
               <button
@@ -816,12 +816,12 @@ const sectionScores = useMemo(() => {
               className="mb-3 inline-block rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em]"
               style={{ backgroundColor: "rgba(242,201,76,0.16)", color: BRAND.goldLight }}
             >
-              Assessment Complete
+              HCITEQ™ Profile Complete
             </p>
-            <h1 className="text-4xl font-bold"> {name ? `${name}, your results are in.` : "Your results are in."}
+            <h1 className="text-4xl font-bold"> {name ? `${name}, your results are in.` : "Your HCITEQ™ Executive Readiness Profile is ready."}
 		</h1>
 		<p className="mt-3 text-white/80 text-sm">
-  		Confidential organizational assessment
+  		Confidential executive readiness assessment
 		</p>
             <p className="mt-3 text-white/90">
               {isAnonymous
@@ -838,7 +838,7 @@ const sectionScores = useMemo(() => {
                 boxShadow: "0 16px 40px rgba(11,31,59,0.12)",
               }}
             >
-              <p className="text-sm text-white/75">Overall Readiness Score</p>
+              <p className="text-sm text-white/75">Overall Executive Readiness Score</p>
               <p className="mt-3 text-6xl font-bold" style={{ color: BRAND.goldLight }}>
                 {overallScore}
               </p>
@@ -854,7 +854,7 @@ const sectionScores = useMemo(() => {
               style={{ border: `1px solid ${BRAND.border}` }}
             >
               <p className="text-sm font-semibold uppercase tracking-[0.18em]" style={{ color: BRAND.tealDark }}>
-                Executive Summary
+                Executive Readiness Summary
               </p>
               <p className="mt-4 text-base leading-7" style={{ color: BRAND.text }}>
                 {getExecutiveSummary(sectionScores, overallScore)}
@@ -889,7 +889,7 @@ const sectionScores = useMemo(() => {
   </h2>
 
   <p className="mt-2 text-sm" style={{ color: BRAND.muted }}>
-    A visual view of your organization’s measured execution conditions across the six Healthcare IT EQ domains.
+    A visual view of your organization’s measured execution conditions across the HCITEQ™ framework.
   </p>
 
 <div className="mt-2 h-[400px] w-full">
@@ -925,7 +925,7 @@ const sectionScores = useMemo(() => {
             style={{ border: `1px solid ${BRAND.border}` }}
           >
             <h2 className="text-2xl font-semibold" style={{ color: BRAND.navy }}>
-              Domain Scores
+              HCITEQ Organizational Readiness Profile™
             </h2>
             <div className="mt-5 space-y-4">
               {sectionScores.map((section) => (
@@ -962,7 +962,7 @@ const sectionScores = useMemo(() => {
             style={{ border: `1px solid ${BRAND.border}` }}
           >
             <h2 className="text-2xl font-semibold" style={{ color: BRAND.navy }}>
-              Recommended Next Actions
+              Leadership Priorities
             </h2>
             <div className="mt-5 grid gap-5 lg:grid-cols-2">
               {sectionRecommendations.map((section) => (
@@ -992,7 +992,7 @@ const sectionScores = useMemo(() => {
 
                   <div className="mt-4">
                     <p className="mb-2 text-sm font-semibold" style={{ color: BRAND.navy }}>
-                      Suggested actions
+                      Executive actions
                     </p>
                     <ul className="space-y-2 pl-5 text-sm" style={{ color: BRAND.text }}>
                       {section.recommendation.actions.map((action) => (
@@ -1088,7 +1088,7 @@ const sectionScores = useMemo(() => {
                 className="mb-2 inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]"
                 style={{ backgroundColor: "rgba(242,201,76,0.16)", color: BRAND.goldLight }}
               >
-                Assessment Domain
+                HCITEQ™ Condition
               </p>
               <h1 className="text-3xl font-bold">{sections[currentSection].title}</h1>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90 sm:text-base">
