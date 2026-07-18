@@ -1,5 +1,4 @@
 "use client";
-
 import { useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import {
@@ -21,7 +20,6 @@ const BRAND = {
   border: "#E6EEF5",
   muted: "#6B7280",
 };
-
 const sections = [
   {
     title: "Leadership Alignment",
@@ -102,7 +100,7 @@ const sections = [
     ],
   },
   {
-    title: "Execution Discipline",
+    title: "Execution Readiness",
     description:
       "Measures whether the organization can convert strategy, planning, and readiness into sustained execution momentum under pressure.",
     questions: [
@@ -141,7 +139,7 @@ const sections = [
     ],
   },
   {
-    title: "Adaptive Capacity",
+    title: "Innovation Readiness",
     description:
       "Measures the organization’s ability to adapt, scale innovation, and operationalize modernization, automation, and AI-enabled initiatives beyond pilot-stage hesitation.",
     questions: [
@@ -258,7 +256,6 @@ const sections = [
     ],
   },
 ];
-
 const likert = [
   { value: 1, label: "Strongly Disagree" },
   { value: 2, label: "Disagree" },
@@ -266,23 +263,19 @@ const likert = [
   { value: 4, label: "Agree" },
   { value: 5, label: "Strongly Agree" },
 ];
-
 function adjustedAnswer(question, value) {
   if (value === undefined || value === null) return null;
   return question.reverse ? 6 - Number(value) : Number(value);
 }
-
 function toPercent(scoreOutOfFive) {
   return Math.round((scoreOutOfFive / 5) * 100);
 }
-
 function getMaturity(score100) {
   if (score100 >= 85) return "High Readiness";
   if (score100 >= 70) return "Moderate Readiness";
   if (score100 >= 50) return "Emerging Execution Risk";
   return "High Transformation Friction";
 }
-
 function getScoreMessage(score100) {
   if (score100 >= 85) {
     return "Your organization shows strong execution readiness, with leadership behaviors and operating conditions that can support transformation under pressure.";
@@ -295,10 +288,8 @@ function getScoreMessage(score100) {
   }
   return "Your organization may be experiencing significant transformation friction. Execution may stall when pressure increases, ownership is unclear, or risks are not surfaced early.";
 }
-
 function getSectionRecommendation(title, score100) {
   const strong = score100 >= 70;
-
   const recommendations = {
     "Leadership Alignment": {
       issue: "Leadership alignment may be inconsistent across priorities, sponsorship, or tradeoff decisions.",
@@ -320,8 +311,8 @@ function getSectionRecommendation(title, score100) {
         "Create safe escalation paths for early risk visibility.",
       ],
     },
-    "Execution Discipline": {
-      issue: "Execution discipline may not be strong enough to sustain momentum once work becomes complex.",
+    "Execution Readiness": {
+      issue: "Execution readiness may not be strong enough to sustain momentum once work becomes complex.",
       impact:
         "Projects may appear prepared but still lose momentum when dependencies, ownership, or operating conditions are not actively managed.",
       actions: [
@@ -330,8 +321,8 @@ function getSectionRecommendation(title, score100) {
         "Escalate stalled execution when no new information is being added.",
       ],
     },
-    "Adaptive Capacity": {
-      issue: "Adaptive capacity may be limited, causing modernization, automation, or AI-enabled efforts to remain in pilot mode rather than scaling into operational value.",
+    "Innovation Readiness": {
+      issue: "Innovation readiness may be limited, causing modernization, automation, or AI-enabled efforts to remain in pilot mode rather than scaling into operational value.",
       impact:
         "Promising technology initiatives can lose momentum when leaders wait for certainty, avoid risk, or fail to define scale criteria.",
       actions: [
@@ -361,7 +352,6 @@ function getSectionRecommendation(title, score100) {
       ],
     },
   };
-
   if (strong) {
     return {
       issue: "This domain appears relatively strong.",
@@ -374,19 +364,15 @@ function getSectionRecommendation(title, score100) {
       ],
     };
   }
-
   return recommendations[title];
 }
-
 function getExecutiveSummary(sectionScores, overall100) {
   const sorted = [...sectionScores].sort((a, b) => a.score100 - b.score100);
   const lowest = sorted[0];
   const secondLowest = sorted[1];
   const highest = [...sectionScores].sort((a, b) => b.score100 - a.score100)[0];
-
   return `The HCITEQ™ Executive Readiness Assessment indicates ${getMaturity(overall100).toLowerCase()}. The greatest opportunities exist within ${lowest.title}${secondLowest ? ` and ${secondLowest.title}` : ""}, while the strongest measured condition is ${highest.title}. Organizations with this profile typically benefit from focused work on the operating conditions that influence leadership alignment, decision clarity, trust, risk visibility, and sustained execution momentum.`;
 }
-
 function SectionStepper({ currentSection }) {
   return (
     <div className="hidden lg:block">
@@ -408,7 +394,6 @@ function SectionStepper({ currentSection }) {
           {sections.map((section, index) => {
             const active = index === currentSection;
             const complete = index < currentSection;
-
             return (
               <div
                 key={section.title}
@@ -455,7 +440,6 @@ function SectionStepper({ currentSection }) {
     </div>
   );
 }
-
 export default function SurveyPage() {
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -466,32 +450,25 @@ export default function SurveyPage() {
   const [role, setRole] = useState("");
   const [currentSection, setCurrentSection] = useState(0);
   const [answers, setAnswers] = useState({});
-
   const allQuestions = useMemo(
     () => sections.flatMap((section) => section.questions),
     []
   );
-
   const totalQuestions = allQuestions.length;
-
   const answeredCount = useMemo(
     () => Object.values(answers).filter((v) => v !== undefined && v !== null).length,
     [answers]
   );
-
   const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
   const currentQuestions = sections[currentSection].questions;
   const currentSectionComplete = currentQuestions.every((q) => answers[q.id] !== undefined);
-
   const canStart = isAnonymous || email.trim().length > 3;
-
   const handleAnswer = (questionId, value) => {
     setAnswers((prev) => ({
       ...prev,
       [questionId]: value,
     }));
   };
-
 const nextSection = async () => {
   if (currentSection < sections.length - 1) {
     setCurrentSection((prev) => prev + 1);
@@ -517,13 +494,11 @@ const nextSection = async () => {
         },
       ])
       .select();
-
     if (error) {
       console.error("Supabase save error:", error);
     } else {
       console.log("Saved to Supabase:", data);
     }
-
     await fetch("/api/send-results", {
       method: "POST",
       headers: {
@@ -541,34 +516,28 @@ const nextSection = async () => {
           sectionScores,
           overallScore
         ),
-      }), 
+      }),
     });console.log("Email sent successfully");
-
     setCompleted(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 };
-
   const prevSection = () => {
     if (currentSection > 0) {
       setCurrentSection((prev) => prev - 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
-
 const sectionScores = useMemo(() => {
   return sections.map((section) => {
     const values = section.questions
       .map((q) => adjustedAnswer(q, answers[q.id]))
       .filter((v) => v !== undefined && v !== null)
       .map(Number);
-
     const average = values.length
       ? values.reduce((sum, val) => sum + val, 0) / values.length
       : 0;
-
     const score100 = toPercent(average);
-
     return {
       title: section.title,
       scoreOutOfFive: average,
@@ -577,30 +546,23 @@ const sectionScores = useMemo(() => {
     };
   });
 }, [answers]);
-
   const overallScore = useMemo(() => {
   const adjustedValues = allQuestions
     .map((q) => adjustedAnswer(q, answers[q.id]))
     .filter((v) => v !== undefined && v !== null)
     .map(Number);
-
   if (!adjustedValues.length) return 0;
-
   const average =
     adjustedValues.reduce((sum, val) => sum + val, 0) / adjustedValues.length;
-
   return toPercent(average);
 }, [answers, allQuestions]);
-
   const sectionRecommendations = useMemo(() => {
     if (!completed) return [];
-
     return sectionScores.map((section) => ({
       ...section,
       recommendation: getSectionRecommendation(section.title, section.score100),
     }));
   }, [completed, sectionScores]);
-
   if (!started) {
     return (
       <main
@@ -625,21 +587,17 @@ const sectionScores = useMemo(() => {
               >
                 Healthcare IT EQ Assessment
               </p>
-
               <div className="pointer-events-none absolute right-8 top-8 hidden h-52 w-52 rounded-full border border-white/15 opacity-40 sm:block" />
               <div className="pointer-events-none absolute right-20 top-20 hidden h-28 w-28 rounded-full border border-white/20 opacity-40 sm:block" />
               <div className="pointer-events-none absolute bottom-10 right-10 hidden h-32 w-32 rounded-full border border-white/10 opacity-30 sm:block" />
-
               <h1 className="relative max-w-3xl text-4xl font-bold leading-tight text-white sm:text-[46px]">
                 Measure the conditions that determine execution readiness.
               </h1>
-
               <p className="mt-5 max-w-2xl text-base leading-7 text-white/90">
                 This executive diagnostic evaluates the leadership, trust, governance,
                 execution, psychological safety, and innovation conditions that influence
                 transformation success.
               </p>
-
               <div className="mt-8 grid gap-4 sm:grid-cols-3">
                 {[
                   ["HCITEQ™", "Aligned to the Healthcare IT EQ Model"],
@@ -660,7 +618,6 @@ const sectionScores = useMemo(() => {
                 ))}
               </div>
             </div>
-
             <div
               className="rounded-[32px] bg-white p-8 shadow-[0_16px_42px_rgba(11,31,59,0.10)]"
               style={{ border: `1px solid ${BRAND.border}` }}
@@ -671,7 +628,6 @@ const sectionScores = useMemo(() => {
               <p className="mt-2 text-sm leading-6" style={{ color: BRAND.muted }}>
                 Choose how you would like to complete your assessment. You may continue privately or provide your information to receive follow-up HCITEQ™ insights and resources.
               </p>
-
               <div className="mt-8 space-y-4">
                 <label
                   className="flex cursor-pointer items-start gap-3 rounded-[22px] p-4 transition"
@@ -696,7 +652,6 @@ const sectionScores = useMemo(() => {
                     </p>
                   </div>
                 </label>
-
                 <label
                   className="flex cursor-pointer items-start gap-3 rounded-[22px] p-4 transition"
                   style={{
@@ -721,7 +676,6 @@ const sectionScores = useMemo(() => {
                   </div>
                 </label>
               </div>
-
               {!isAnonymous && (
                 <div className="mt-5 grid gap-3">
                   {[
@@ -746,7 +700,6 @@ const sectionScores = useMemo(() => {
                   ))}
                 </div>
               )}
-
               <div
                 className="mt-6 rounded-[22px] p-5"
                 style={{
@@ -773,11 +726,9 @@ const sectionScores = useMemo(() => {
                   ))}
                 </div>
               </div>
-
               <p className="mt-4 text-center text-xs" style={{ color: BRAND.muted }}>
                 10–12 minutes • Executive Readiness Score • Confidential assessment
               </p>
-
               <button
   		onClick={() => setStarted(true)}
   		disabled={!canStart}
@@ -795,7 +746,6 @@ const sectionScores = useMemo(() => {
       </main>
     );
   }
-
   if (completed) {
     return (
       <main
@@ -829,7 +779,6 @@ const sectionScores = useMemo(() => {
                 : `Results captured${name ? ` for ${name}` : ""}${organization ? ` at ${organization}` : ""}`}
             </p>
           </div>
-
           <div className="mt-6 grid gap-5 md:grid-cols-[0.9fr_1.1fr]">
             <div
               className="rounded-[28px] p-7 text-white"
@@ -848,7 +797,6 @@ const sectionScores = useMemo(() => {
                 {getScoreMessage(overallScore)}
               </p>
             </div>
-
             <div
               className="rounded-[28px] bg-white p-7"
               style={{ border: `1px solid ${BRAND.border}` }}
@@ -879,7 +827,6 @@ const sectionScores = useMemo(() => {
               </div>
             </div>
           </div>
-
 <div
   className="mt-6 rounded-[28px] bg-white p-7 shadow-[0_12px_32px_rgba(11,31,59,0.08)]"
   style={{ border: `1px solid ${BRAND.border}` }}
@@ -887,11 +834,9 @@ const sectionScores = useMemo(() => {
   <h2 className="text-2xl font-semibold" style={{ color: BRAND.navy }}>
     Readiness Profile
   </h2>
-
   <p className="mt-2 text-sm" style={{ color: BRAND.muted }}>
     A visual view of your organization’s measured execution conditions across the HCITEQ™ framework.
   </p>
-
 <div className="mt-2 h-[400px] w-full">
     <ResponsiveContainer width="100%" height="100%">
       <RadarChart data={sectionScores}>
@@ -956,7 +901,6 @@ const sectionScores = useMemo(() => {
               ))}
             </div>
           </div>
-
           <div
             className="mt-6 rounded-[28px] bg-white p-7 shadow-[0_12px_32px_rgba(11,31,59,0.08)]"
             style={{ border: `1px solid ${BRAND.border}` }}
@@ -989,7 +933,6 @@ const sectionScores = useMemo(() => {
                   <p className="mt-2 text-sm leading-6" style={{ color: BRAND.text }}>
                     {section.recommendation.impact}
                   </p>
-
                   <div className="mt-4">
                     <p className="mb-2 text-sm font-semibold" style={{ color: BRAND.navy }}>
                       Executive actions
@@ -1006,7 +949,6 @@ const sectionScores = useMemo(() => {
               ))}
             </div>
           </div>
-
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button
               onClick={() => window.print()}
@@ -1041,7 +983,6 @@ const sectionScores = useMemo(() => {
       </main>
     );
   }
-
   return (
     <main
       className="min-h-screen px-6 py-10"
@@ -1053,7 +994,6 @@ const sectionScores = useMemo(() => {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
           <SectionStepper currentSection={currentSection} />
-
           <div
             className="rounded-[32px] bg-white p-6 shadow-[0_16px_42px_rgba(11,31,59,0.10)] sm:p-8"
             style={{ border: `1px solid ${BRAND.border}` }}
@@ -1065,7 +1005,6 @@ const sectionScores = useMemo(() => {
                 </span>
                 <span>{progressPercent}% complete</span>
               </div>
-
               <div className="h-3 w-full overflow-hidden rounded-full" style={{ backgroundColor: "#d9e8eb" }}>
                 <div
                   className="h-3 rounded-full transition-all"
@@ -1077,7 +1016,6 @@ const sectionScores = useMemo(() => {
                 />
               </div>
             </div>
-
             <div
               className="mb-8 rounded-[26px] p-6 text-white"
               style={{
@@ -1095,7 +1033,6 @@ const sectionScores = useMemo(() => {
                 {sections[currentSection].description}
               </p>
             </div>
-
             <div className="space-y-5">
               {currentQuestions.map((question, idx) => (
                 <div
@@ -1117,11 +1054,9 @@ const sectionScores = useMemo(() => {
                       {question.prompt}
                     </h3>
                   </div>
-
                   <div className="grid gap-3 md:grid-cols-5">
                     {likert.map((option) => {
                       const isSelected = answers[question.id] === option.value;
-
                       return (
                         <label
                           key={option.value}
@@ -1160,7 +1095,6 @@ const sectionScores = useMemo(() => {
                 </div>
               ))}
             </div>
-
             <div
               className="mt-8 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between"
               style={{ borderColor: BRAND.border }}
@@ -1173,13 +1107,11 @@ const sectionScores = useMemo(() => {
               >
                 Back
               </button>
-
               <div className="text-sm" style={{ color: BRAND.muted }}>
                 {currentSectionComplete
                   ? "All questions in this section are answered."
                   : "Answer all questions to continue."}
               </div>
-
               <button
                 onClick={nextSection}
                 disabled={!currentSectionComplete}
