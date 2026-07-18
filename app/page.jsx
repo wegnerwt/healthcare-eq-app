@@ -1,6 +1,7 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { getAssessmentBySlug } from "../lib/getAssessment";
 import {
   Radar,
   RadarChart,
@@ -20,242 +21,7 @@ const BRAND = {
   border: "#E6EEF5",
   muted: "#6B7280",
 };
-const sections = [
-  {
-    title: "Leadership Alignment",
-    description:
-      "Organizations execute successfully when leaders communicate a shared direction, make consistent decisions, and visibly support transformation through uncertainty. This section measures the degree to which leadership behaviors create alignment across the organization.",
-    questions: [
-      {
-        id: 1,
-        prompt:
-          "Leaders communicate a consistent transformation direction across the organization.",
-      },
-      {
-        id: 2,
-        prompt:
-          "Executive sponsors remain visibly engaged when initiatives encounter resistance.",
-      },
-      {
-        id: 3,
-        reverse: true,
-        prompt:
-          "Leadership priorities shift frequently enough to create confusion for teams.",
-      },
-      {
-        id: 4,
-        reverse: true,
-        prompt:
-          "Leaders delay difficult decisions even when sufficient information is available.",
-      },
-      {
-        id: 5,
-        prompt:
-          "Teams understand how transformation priorities connect to organizational strategy.",
-      },
-      {
-        id: 6,
-        prompt:
-          "Leaders are aligned on tradeoffs when competing priorities emerge.",
-      },
-    ],
-  },
-  {
-    title: "Psychological Safety",
-    description:
-      "Evaluates whether teams can raise risks, concerns, and dissent early without fear of negative consequences.",
-    questions: [
-      {
-        id: 7,
-        prompt:
-          "Team members feel safe raising concerns before issues become urgent.",
-      },
-      {
-        id: 8,
-        prompt:
-          "Leaders respond constructively when bad news is surfaced.",
-      },
-      {
-        id: 9,
-        reverse: true,
-        prompt:
-          "People avoid sharing concerns because they worry about blame or retaliation.",
-      },
-      {
-        id: 10,
-        reverse: true,
-        prompt:
-          "Silence in meetings is often mistaken for agreement.",
-      },
-      {
-        id: 11,
-        prompt:
-          "Different viewpoints are welcomed during planning and decision-making.",
-      },
-      {
-        id: 12,
-        prompt:
-          "Risks are discussed openly before they affect execution.",
-      },
-    ],
-  },
-  {
-    title: "Execution Readiness",
-    description:
-      "Measures whether the organization can convert strategy, planning, and readiness into sustained execution momentum under pressure.",
-    questions: [
-      {
-        id: 13,
-        prompt:
-          "Teams understand what successful execution looks like before work begins.",
-      },
-      {
-        id: 14,
-        prompt:
-          "Operational dependencies are identified and managed before they create delays.",
-      },
-      {
-        id: 15,
-        reverse: true,
-        prompt:
-          "Initiatives often stall after planning because ownership or next steps are unclear.",
-      },
-      {
-        id: 16,
-        reverse: true,
-        prompt:
-          "Technically ready initiatives remain delayed due to alignment or approval barriers.",
-      },
-      {
-        id: 17,
-        prompt:
-          "Teams can maintain momentum when transformation work becomes complex.",
-      },
-      {
-        id: 18,
-        prompt:
-          "Execution progress is measured by outcomes, not only by activity.",
-      },
-    ],
-  },
-  {
-    title: "Innovation Readiness",
-    description:
-      "Measures the organization’s ability to adapt, scale innovation, and operationalize modernization, automation, and AI-enabled initiatives beyond pilot-stage hesitation.",
-    questions: [
-      {
-        id: 19,
-        prompt:
-          "Pilot initiatives have clear criteria to scale, adjust, or stop.",
-      },
-      {
-        id: 20,
-        prompt:
-          "Leaders are willing to make progress with imperfect but sufficient information.",
-      },
-      {
-        id: 21,
-        reverse: true,
-        prompt:
-          "Innovation efforts frequently remain in pilot stages longer than necessary.",
-      },
-      {
-        id: 22,
-        reverse: true,
-        prompt:
-          "Fear of failure prevents teams from testing new approaches.",
-      },
-      {
-        id: 23,
-        prompt:
-          "The organization can operationalize new technology after initial proof of concept.",
-      },
-      {
-        id: 24,
-        prompt:
-          "Modernization efforts are supported by the people, process, and governance needed to sustain them.",
-      },
-    ],
-  },
-  {
-    title: "Decision Quality",
-    description:
-      "Evaluates decision ownership, escalation pathways, governance effectiveness, and accountability structures that determine execution speed and clarity.",
-    questions: [
-      {
-        id: 25,
-        prompt:
-          "Decision ownership is clearly defined for major transformation initiatives.",
-      },
-      {
-        id: 26,
-        prompt:
-          "Escalation paths help resolve ambiguity quickly.",
-      },
-      {
-        id: 27,
-        reverse: true,
-        prompt:
-          "Committees often slow decisions without adding clarity.",
-      },
-      {
-        id: 28,
-        reverse: true,
-        prompt:
-          "Accountability becomes unclear when initiatives cross multiple departments.",
-      },
-      {
-        id: 29,
-        prompt:
-          "Governance forums focus on decisions, risks, and outcomes rather than status reporting alone.",
-      },
-      {
-        id: 30,
-        prompt:
-          "Leaders accept accountability for decisions that carry uncertainty.",
-      },
-    ],
-  },
-  {
-    title: "Organizational Trust",
-    description:
-      "Assesses confidence in leadership, prepared plans, delegated authority, and organizational behavior under pressure.",
-    questions: [
-      {
-        id: 31,
-        prompt:
-          "Teams trust leadership to support them during high-pressure execution.",
-      },
-      {
-        id: 32,
-        prompt:
-          "Prepared plans are trusted when real events require fast action.",
-      },
-      {
-        id: 33,
-        reverse: true,
-        prompt:
-          "People second-guess decisions because they do not trust how they were made.",
-      },
-      {
-        id: 34,
-        reverse: true,
-        prompt:
-          "Teams hesitate to act because they fear criticism if outcomes are imperfect.",
-      },
-      {
-        id: 35,
-        prompt:
-          "Leadership behavior builds confidence during uncertainty and change.",
-      },
-      {
-        id: 36,
-        prompt:
-          "Teams feel empowered to execute decisions once direction is set.",
-      },
-    ],
-  },
-];
+const ASSESSMENT_SLUG = "F-01";
 const likert = [
   { value: 1, label: "Strongly Disagree" },
   { value: 2, label: "Disagree" },
@@ -373,7 +139,7 @@ function getExecutiveSummary(sectionScores, overall100) {
   const highest = [...sectionScores].sort((a, b) => b.score100 - a.score100)[0];
   return `The HCITEQ™ Executive Readiness Assessment indicates ${getMaturity(overall100).toLowerCase()}. The greatest opportunities exist within ${lowest.title}${secondLowest ? ` and ${secondLowest.title}` : ""}, while the strongest measured condition is ${highest.title}. Organizations with this profile typically benefit from focused work on the operating conditions that influence leadership alignment, decision clarity, trust, risk visibility, and sustained execution momentum.`;
 }
-function SectionStepper({ currentSection }) {
+function SectionStepper({ sections, currentSection }) {
   return (
     <div className="hidden lg:block">
       <div
@@ -396,7 +162,7 @@ function SectionStepper({ currentSection }) {
             const complete = index < currentSection;
             return (
               <div
-                key={section.title}
+                key={section.id ?? section.title}
                 className="rounded-2xl p-3"
                 style={{
                   border: `1px solid ${
@@ -441,6 +207,10 @@ function SectionStepper({ currentSection }) {
   );
 }
 export default function SurveyPage() {
+  const [assessment, setAssessment] = useState(null);
+  const [loadingAssessment, setLoadingAssessment] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [isAnonymous, setIsAnonymous] = useState(true);
@@ -450,25 +220,94 @@ export default function SurveyPage() {
   const [role, setRole] = useState("");
   const [currentSection, setCurrentSection] = useState(0);
   const [answers, setAnswers] = useState({});
+
+  // Optional account layer: a signed-in user's submissions attach to their
+  // account (user_id) in addition to the name/email typed into the form.
+  const [authUser, setAuthUser] = useState(null);
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [magicLinkEmail, setMagicLinkEmail] = useState("");
+  const [magicLinkStatus, setMagicLinkStatus] = useState("idle"); // idle | sending | sent | error
+
+  useEffect(() => {
+    let isMounted = true;
+    getAssessmentBySlug(ASSESSMENT_SLUG)
+      .then((data) => {
+        if (isMounted) {
+          setAssessment(data);
+          setLoadingAssessment(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load assessment:", err);
+        if (isMounted) {
+          setLoadError(err.message);
+          setLoadingAssessment(false);
+        }
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setAuthUser(data?.user ?? null);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthUser(session?.user ?? null);
+      if (session?.user?.email) {
+        setEmail((prev) => prev || session.user.email);
+      }
+    });
+    return () => {
+      listener?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  const sections = assessment?.sections ?? [];
+
   const allQuestions = useMemo(
     () => sections.flatMap((section) => section.questions),
-    []
+    [sections]
   );
   const totalQuestions = allQuestions.length;
   const answeredCount = useMemo(
     () => Object.values(answers).filter((v) => v !== undefined && v !== null).length,
     [answers]
   );
-  const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
-  const currentQuestions = sections[currentSection].questions;
-  const currentSectionComplete = currentQuestions.every((q) => answers[q.id] !== undefined);
-  const canStart = isAnonymous || email.trim().length > 3;
+  const progressPercent = totalQuestions
+    ? Math.round((answeredCount / totalQuestions) * 100)
+    : 0;
+  const currentQuestions = sections[currentSection]?.questions ?? [];
+  const currentSectionComplete =
+    currentQuestions.length > 0 &&
+    currentQuestions.every((q) => answers[q.id] !== undefined);
+  const canStart =
+    !loadingAssessment && !loadError && (isAnonymous || email.trim().length > 3);
+  const questionsBeforeCurrentSection = sections
+    .slice(0, currentSection)
+    .reduce((sum, section) => sum + section.questions.length, 0);
+
   const handleAnswer = (questionId, value) => {
     setAnswers((prev) => ({
       ...prev,
       [questionId]: value,
     }));
   };
+
+  const sendMagicLink = async () => {
+    if (!magicLinkEmail.trim()) return;
+    setMagicLinkStatus("sending");
+    const { error } = await supabase.auth.signInWithOtp({
+      email: magicLinkEmail.trim(),
+      options: {
+        emailRedirectTo:
+          typeof window !== "undefined" ? window.location.origin : undefined,
+      },
+    });
+    setMagicLinkStatus(error ? "error" : "sent");
+  };
+
 const nextSection = async () => {
   if (currentSection < sections.length - 1) {
     setCurrentSection((prev) => prev + 1);
@@ -479,25 +318,32 @@ const nextSection = async () => {
   });
 }, 50);
   } else {
-    const { data, error } = await supabase
-      .from("assessment_results")
-      .insert([
-        {
-          name,
-          email,
-          organization,
-          role,
-          overall_score: overallScore,
-          maturity: getMaturity(overallScore),
-          answers,
-          section_scores: sectionScores,
-        },
-      ])
-      .select();
+    const { data: userData } = await supabase.auth.getUser();
+    // Note: no .select() here on purpose. assessment_results has an
+    // INSERT-only RLS policy (no SELECT policy, to keep submitted PII
+    // unreadable via the public API) — requesting the row back with
+    // .select() forces Postgres to also check it against SELECT policies
+    // for the RETURNING clause, which fails with no policy and raises
+    // "new row violates row-level security policy" even though the
+    // insert itself is allowed.
+    const { error } = await supabase.from("assessment_results").insert([
+      {
+        assessment_id: assessment?.slug ?? ASSESSMENT_SLUG,
+        user_id: userData?.user?.id ?? null,
+        name,
+        email,
+        organization,
+        role,
+        overall_score: overallScore,
+        maturity: getMaturity(overallScore),
+        answers,
+        section_scores: sectionScores,
+      },
+    ]);
     if (error) {
       console.error("Supabase save error:", error);
     } else {
-      console.log("Saved to Supabase:", data);
+      console.log("Saved to Supabase");
     }
     await fetch("/api/send-results", {
       method: "POST",
@@ -545,7 +391,7 @@ const sectionScores = useMemo(() => {
       maturity: getMaturity(score100),
     };
   });
-}, [answers]);
+}, [sections, answers]);
   const overallScore = useMemo(() => {
   const adjustedValues = allQuestions
     .map((q) => adjustedAnswer(q, answers[q.id]))
@@ -700,6 +546,55 @@ const sectionScores = useMemo(() => {
                   ))}
                 </div>
               )}
+              <div className="mt-5 rounded-[22px] p-4" style={{ border: `1px solid ${BRAND.border}` }}>
+                {authUser ? (
+                  <p className="text-sm" style={{ color: BRAND.navy }}>
+                    Signed in as <strong>{authUser.email}</strong> — your results will be saved to your account.
+                  </p>
+                ) : showSignIn ? (
+                  <div>
+                    <p className="text-sm font-medium" style={{ color: BRAND.navy }}>
+                      Sign in to save results to your account
+                    </p>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="email"
+                        placeholder="name@example.com"
+                        value={magicLinkEmail}
+                        onChange={(e) => setMagicLinkEmail(e.target.value)}
+                        className="w-full rounded-2xl px-4 py-2.5 text-sm outline-none transition"
+                        style={{ border: `1px solid ${BRAND.border}` }}
+                      />
+                      <button
+                        onClick={sendMagicLink}
+                        disabled={magicLinkStatus === "sending"}
+                        className="whitespace-nowrap rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
+                        style={{ background: BRAND.tealDark }}
+                      >
+                        {magicLinkStatus === "sending" ? "Sending..." : "Send magic link"}
+                      </button>
+                    </div>
+                    {magicLinkStatus === "sent" && (
+                      <p className="mt-2 text-xs" style={{ color: BRAND.tealDark }}>
+                        Check your inbox for a sign-in link.
+                      </p>
+                    )}
+                    {magicLinkStatus === "error" && (
+                      <p className="mt-2 text-xs text-red-600">
+                        Something went wrong sending the link. Please try again.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setShowSignIn(true)}
+                    className="text-sm font-medium underline"
+                    style={{ color: BRAND.tealDark }}
+                  >
+                    Already have an account? Sign in to save your results.
+                  </button>
+                )}
+              </div>
               <div
                 className="mt-6 rounded-[22px] p-5"
                 style={{
@@ -727,7 +622,11 @@ const sectionScores = useMemo(() => {
                 </div>
               </div>
               <p className="mt-4 text-center text-xs" style={{ color: BRAND.muted }}>
-                10–12 minutes • Executive Readiness Score • Confidential assessment
+                {loadingAssessment
+                  ? "Loading assessment..."
+                  : loadError
+                  ? "This assessment is temporarily unavailable."
+                  : "10–12 minutes • Executive Readiness Score • Confidential assessment"}
               </p>
               <button
   		onClick={() => setStarted(true)}
@@ -738,7 +637,7 @@ const sectionScores = useMemo(() => {
     		boxShadow: "0 0 24px rgba(212,166,58,0.28)",
  		 }}
 		>
-  		Start Assessment
+  		{loadingAssessment ? "Loading..." : "Start Assessment"}
 		</button>
             </div>
           </div>
@@ -993,7 +892,7 @@ const sectionScores = useMemo(() => {
     >
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-          <SectionStepper currentSection={currentSection} />
+          <SectionStepper sections={sections} currentSection={currentSection} />
           <div
             className="rounded-[32px] bg-white p-6 shadow-[0_16px_42px_rgba(11,31,59,0.10)] sm:p-8"
             style={{ border: `1px solid ${BRAND.border}` }}
@@ -1028,9 +927,9 @@ const sectionScores = useMemo(() => {
               >
                 HCITEQ™ Condition
               </p>
-              <h1 className="text-3xl font-bold">{sections[currentSection].title}</h1>
+              <h1 className="text-3xl font-bold">{sections[currentSection]?.title}</h1>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90 sm:text-base">
-                {sections[currentSection].description}
+                {sections[currentSection]?.description}
               </p>
             </div>
             <div className="space-y-5">
@@ -1048,7 +947,7 @@ const sectionScores = useMemo(() => {
                       className="inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide"
                       style={{ backgroundColor: "rgba(11,31,59,0.06)", color: BRAND.navy }}
                     >
-                      Question {currentSection * 6 + idx + 1} of {totalQuestions}
+                      Question {questionsBeforeCurrentSection + idx + 1} of {totalQuestions}
                     </p>
                     <h3 className="mt-3 text-lg font-semibold leading-7" style={{ color: BRAND.text }}>
                       {question.prompt}
